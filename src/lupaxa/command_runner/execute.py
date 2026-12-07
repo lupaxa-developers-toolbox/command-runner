@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import codecs
+import contextlib
 import logging
 import subprocess
 import sys
@@ -310,9 +311,8 @@ def _stdin_bytes(config: RunnerConfig) -> bytes:
 
 def _write_stdin(stream: IO[bytes], payload: bytes) -> None:
     try:
-        stream.write(payload)
-    except Exception:
-        pass
+        with contextlib.suppress(Exception):
+            stream.write(payload)
     finally:
         _close_quietly(stream)
 
