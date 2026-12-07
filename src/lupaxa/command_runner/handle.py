@@ -26,14 +26,14 @@ class CommandHandle:
         self._group = CancelGroup()
         self._done = threading.Event()
         self._result: CommandResult | None = None
-        self._error: BaseException | None = None
+        self._error: Exception | None = None
         self._thread = threading.Thread(target=self._run, name="command-runner-handle")
         self._thread.start()
 
     def _run(self) -> None:
         try:
             self._result = execute(self.command, self._config, group=self._group)
-        except BaseException as exc:
+        except Exception as exc:
             self._error = exc
         finally:
             self._done.set()

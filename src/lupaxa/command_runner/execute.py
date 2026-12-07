@@ -311,15 +311,18 @@ def _stdin_bytes(config: RunnerConfig) -> bytes:
 def _write_stdin(stream: IO[bytes], payload: bytes) -> None:
     try:
         stream.write(payload)
-    except BrokenPipeError:
-        return
+    except Exception:
+        pass
+    finally:
+        _close_quietly(stream)
+
+
+def _close_quietly(stream: IO[bytes]) -> None:
+    """Close a pipe. A failure here must not hide the exception already in flight."""
+    try:
+        stream.close()
     except Exception:
         return
-    finally:
-        try:
-            stream.close()
-        except Exception:
-            return
 
 
 class _Pump:
@@ -363,10 +366,7 @@ class _Pump:
                 if tail:
                     self._emit(tail)
         finally:
-            try:
-                self._stream.close()
-            except Exception:
-                return
+            _close_quietly(self._stream)
 
     def _take(self, chunk: bytes) -> None:
         if store_limited(self.buffer, chunk, self._config.max_output_bytes):
