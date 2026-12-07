@@ -1,0 +1,10 @@
+"""Version information for the ``lupaxa.command_runner`` package."""
+
+from __future__ import annotations
+
+__version__ = "0.0.0"
+
+
+def get_version() -> str:
+    """Return the current package version string."""
+    return __version__
